@@ -11,16 +11,20 @@ No ads, no fake download buttons, and no bloated MP3 re-encoding. Runs locally w
 ## Setup (30 seconds)
 
 <details>
-<summary>Add to your AI agent</summary>
+<summary>Add to your AI agent (Linux / macOS / Windows)</summary>
 
 ```bash
+# Linux / macOS
 git clone https://github.com/christpor/yt-mp.git ~/.agents/skills/yt-mp
+
+# Windows (PowerShell)
+git clone https://github.com/christpor/yt-mp.git "$env:USERPROFILE\.agents\skills\yt-mp"
 ```
 
 </details>
 
 <details>
-<summary>Install local requirements (Linux / macOS)</summary>
+<summary>Install local requirements (Linux / macOS / Windows)</summary>
 
 ```bash
 # Ubuntu / Debian
@@ -28,6 +32,10 @@ sudo apt install ffmpeg python3 && python3 -m pip install -U yt-dlp
 
 # macOS
 brew install ffmpeg yt-dlp python3
+
+# Windows (PowerShell) — reopen terminal after install so PATH updates
+winget install --id Python.Python.3.12 -e
+winget install --id yt-dlp.yt-dlp -e; winget install --id Gyan.FFmpeg -e
 ```
 
 </details>
@@ -62,6 +70,8 @@ cp .env.example .env
 
 <details>
 <summary>For developers (manual CLI and checks)</summary>
+
+On Windows, use `python` (or `py -3`) instead of `python3`.
 
 ```bash
 python3 scripts/yt_mp.py --check-deps

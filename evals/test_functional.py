@@ -126,6 +126,33 @@ class TestYtMpSkill(unittest.TestCase):
         self.assertEqual(payload["status"], "fail")
         self.assertIn("Missing required local binaries", payload["error"])
 
+    def test_windows_utf8_and_curl_exe_fallback(self) -> None:
+        import io
+
+        buf = io.BytesIO()
+        cp1252_stdout = io.TextIOWrapper(buf, encoding="cp1252")
+        with mock.patch("sys.stdout", cp1252_stdout):
+            yt_mp._configure_utf8_stdio()
+            rc = yt_mp.emit_json({"title": "បទចម្រៀងខ្មែរ • 音楽"})
+            cp1252_stdout.flush()
+        self.assertEqual(rc, 0)
+        parsed = json.loads(buf.getvalue().decode("utf-8"))
+        self.assertEqual(parsed["title"], "បទចម្រៀងខ្មែរ • 音楽")
+
+        with tempfile.TemporaryDirectory() as tmp:
+            audio = Path(tmp) / "song.m4a"
+            audio.write_bytes(b"abc")
+            fake_proc = mock.Mock(returncode=0, stdout='{"ok": true, "result": {"message_id": 7}}', stderr="")
+            with mock.patch(
+                "yt_mp.shutil.which",
+                side_effect=lambda name: "C:/Windows/System32/curl.exe" if name == "curl.exe" else None,
+            ):
+                with mock.patch("yt_mp.subprocess.run", return_value=fake_proc) as mock_run:
+                    res = yt_mp.send_telegram_audio(audio, "TOK", "CHAT")
+            self.assertEqual(res["status"], "pass")
+            self.assertEqual(mock_run.call_args[0][0][0], "C:/Windows/System32/curl.exe")
+            self.assertEqual(mock_run.call_args[1].get("encoding"), "utf-8")
+
     def test_check_deps_reports_structured_json(self) -> None:
         with mock.patch("builtins.print") as mock_print:
             rc = yt_mp.main(["--check-deps"])
