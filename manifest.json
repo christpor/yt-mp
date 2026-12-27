@@ -1,0 +1,85 @@
+{
+  "additionalProperties": false,
+  "contract_schema": {
+    "additionalProperties": false,
+    "properties": {
+      "acceptance_checks": {
+        "items": {
+          "type": "string"
+        },
+        "type": "array"
+      },
+      "artifacts": {
+        "items": {
+          "type": "string"
+        },
+        "type": "array"
+      },
+      "constraints": {
+        "items": {
+          "type": "string"
+        },
+        "type": "array"
+      },
+      "inputs": {
+        "items": {
+          "type": "string"
+        },
+        "type": "array"
+      },
+      "objective": {
+        "type": "string"
+      },
+      "request_id": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "request_id",
+      "objective",
+      "inputs",
+      "constraints",
+      "artifacts",
+      "acceptance_checks"
+    ],
+    "type": "object"
+  },
+  "description": "Turn authorized YouTube or YouTube Music links into tagged offline music files (native m4a/opus or mp3) with optional playlists and Telegram delivery.",
+  "manifest_version": "1.1.0",
+  "name": "yt-mp",
+  "non_goals": [
+    "bypassing DRM, paywalls, members-only streams, or anti-bot challenges",
+    "collecting or uploading browser cookies or account credentials",
+    "fake 320kbps MP3 upscaling of lossy YouTube streams",
+    "hosted cloud conversion servers or ad-supported proxy scraping"
+  ],
+  "token_budget": {
+    "measurement": "whitespace_delimited",
+    "router_max_tokens": 400
+  },
+  "tool_bindings": {
+    "allowed": [
+      "filesystem",
+      "python3",
+      "yt-dlp",
+      "ffmpeg",
+      "ffprobe",
+      "curl"
+    ],
+    "approval_required": [
+      "external_write",
+      "payment",
+      "publication",
+      "deletion"
+    ]
+  },
+  "triggers": [
+    "yt-mp",
+    "/yt-mp",
+    "youtube to music",
+    "download youtube music",
+    "youtube playlist to music",
+    "youtube to m4a",
+    "youtube to mp3"
+  ]
+}
