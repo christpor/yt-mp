@@ -1,29 +1,26 @@
-![yt-mp banner](assets/banner.webp)
+<p align="center">
+  <img src="assets/banner.webp" width="760" alt="yt-mp banner">
+</p>
 
 # yt-mp
 
 Paste a YouTube link. Get a clean, tagged music file on your computer.
 
-No ads. No fake download buttons. No bloated MP3 files that lose sound quality.
+No ads, no fake download buttons, and no bloated MP3 re-encoding. Runs locally with `yt-dlp` and `ffmpeg`.
 
-## Just ask your agent
+## Setup (30 seconds)
 
-Once `yt-mp` is installed in your AI coding agent, just talk to it naturally:
+<details>
+<summary>Add to your AI agent</summary>
 
-- *"Download this song as m4a: `https://youtu.be/<VIDEO_ID>`"*
-- *"Save this YouTube playlist (max 25 songs) into my Music folder"*
-- *"Download this track and send it to my Telegram bot"*
+```bash
+git clone https://github.com/christpor/yt-mp.git ~/.agents/skills/yt-mp
+```
 
-## What you get
+</details>
 
-- **Better sound:** Keeps YouTube's original `m4a` or `opus` audio by default (no re-encoding loss).
-- **Real music tags:** Song title, artist, and album cover embedded in the file.
-- **Safe defaults:** Single track unless you ask for a playlist; skips giant 10-hour videos.
-- **100% local & private:** Runs on your own computer with `yt-dlp` and `ffmpeg`.
-
-## Setup
-
-You only need `python3`, `yt-dlp`, and `ffmpeg` installed.
+<details>
+<summary>Install local requirements (Linux / macOS)</summary>
 
 ```bash
 # Ubuntu / Debian
@@ -33,40 +30,50 @@ sudo apt install ffmpeg python3 && python3 -m pip install -U yt-dlp
 brew install ffmpeg yt-dlp python3
 ```
 
+</details>
+
 <details>
-<summary>For developers (manual CLI, Telegram .env, and tests)</summary>
+<summary>Optional: Telegram delivery (.env)</summary>
 
 ```bash
-# Check local tools
-python3 scripts/yt_mp.py --check-deps
-
-# Preview command without downloading
-python3 scripts/yt_mp.py "https://music.youtube.com/watch?v=dQw4w9WgXcQ" --dry-run
-
-# Single track (native / m4a / opus / mp3)
-python3 scripts/yt_mp.py "https://youtu.be/<VIDEO_ID>" --format m4a
-
-# Playlist mode (off by default, capped at 25 tracks, max 100)
-python3 scripts/yt_mp.py "https://www.youtube.com/playlist?list=<PLAYLIST_ID>" --playlist --max-items 25
-
-# Optional Telegram delivery (copy .env.example to .env first; 50 MB Bot API limit)
 cp .env.example .env
-python3 scripts/yt_mp.py "https://youtu.be/<VIDEO_ID>" --format m4a --telegram --env-file .env
-
-# Run validator, evals, and unit tests
-python3 scripts/validate.py --target .
-python3 scripts/run_evals.py --target .
-python3 -m unittest evals/test_functional.py -v
+# Add TELEGRAM_BOT_TOKEN and TELEGRAM_CHAT_ID (never commit .env)
 ```
 
 </details>
 
-## Docs
+**Run:** Paste a link and say *"Download this song as m4a"*, *"Save this playlist (max 25 songs)"*, or *"Send this track to my Telegram bot"*.
 
-- [SKILL.md](SKILL.md) — Compact agent router
-- [references/01-mental-model.md](references/01-mental-model.md) — Why native M4A/Opus beats fake MP3 320
-- [references/02-execution-runbook.md](references/02-execution-runbook.md) — Full runbook
-- [references/03-security-and-edge.md](references/03-security-and-edge.md) — Safety limits and error handling
+## Why This Exists
+
+1. **Free converter sites run ads and trackers** -> `scripts/yt_mp.py` runs `yt-dlp` + `ffmpeg` directly on your laptop with zero cloud upload.
+2. **Fake "MP3 320 kbps" lowers sound quality** -> Keeps YouTube's untouched `m4a` or `opus` stream by default (`--format native`), with embedded title, artist, and cover art.
+3. **One playlist link can fill your disk** -> Uses `--no-playlist` by default; `--playlist` is opt-in and capped at 25 tracks (hard max 100).
+4. **Hard to move songs to your phone** -> Optional `--telegram` sends playable audio (`sendAudio`, 50 MB Bot API limit) with token redaction in errors.
+
+## Reference
+
+- [SKILL.md](./SKILL.md) — Compact agent router
+- [scripts/yt_mp.py](./scripts/yt_mp.py) — Local downloader (`--format`, `--playlist`, `--max-items`, `--telegram`, `--env-file`, `--dry-run`, `--check-deps`)
+- [references/01-mental-model.md](./references/01-mental-model.md) — Why native M4A/Opus beats fake MP3 320
+- [references/02-execution-runbook.md](./references/02-execution-runbook.md) — Step-by-step usage
+- [references/03-security-and-edge.md](./references/03-security-and-edge.md) — Rights and failure handling
+- [evals/test_functional.py](./evals/test_functional.py) — Offline unit test suite
+
+<details>
+<summary>For developers (manual CLI and checks)</summary>
+
+```bash
+python3 scripts/yt_mp.py --check-deps
+python3 scripts/yt_mp.py "https://music.youtube.com/watch?v=dQw4w9WgXcQ" --dry-run
+python3 scripts/yt_mp.py "https://youtu.be/<VIDEO_ID>" --format m4a
+python3 scripts/yt_mp.py "https://www.youtube.com/playlist?list=<PLAYLIST_ID>" --playlist --max-items 25
+python3 scripts/yt_mp.py "https://youtu.be/<VIDEO_ID>" --format m4a --telegram --env-file .env
+python3 scripts/validate.py --target . && python3 scripts/run_evals.py --target .
+python3 -m unittest evals/test_functional.py -v
+```
+
+</details>
 
 ## Rights notice
 
@@ -74,4 +81,4 @@ Use `yt-mp` only for content you own, Creative Commons tracks, or links you have
 
 ## License
 
-[MIT](LICENSE)
+[MIT](./LICENSE)
